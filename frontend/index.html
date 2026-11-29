@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0b14">
+    <title>StudySync — study better together</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+
+    <!-- Scroll progress bar -->
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <!-- ═══════════════════════════════════
+         AUTH SCREEN
+    ════════════════════════════════════ -->
+    <main id="auth-screen" class="auth-screen">
+      <section class="auth-intro">
+        <!-- Floating particles (created by JS) -->
+        <div class="particles" id="auth-particles"></div>
+
+        <a class="brand brand-light" href="/">
+          <span class="brand-mark">S</span>
+          <span>StudySync</span>
+        </a>
+
+        <!-- Floating ambient code snippets (desktop background only) -->
+        <div class="auth-deco" aria-hidden="true" style="left:58%;top:26%;animation-duration:18s;animation-delay:0s">const focus = () =&gt; {<br>&nbsp;&nbsp;return deep_work();<br>};</div>
+        <div class="auth-deco" aria-hidden="true" style="left:15%;top:64%;animation-duration:22s;animation-delay:5s">SELECT SUM(minutes)<br>FROM focus_sessions<br>WHERE user_id = $1;</div>
+        <div class="auth-deco" aria-hidden="true" style="left:68%;top:72%;animation-duration:16s;animation-delay:10s">socket.emit(<br>&nbsp;&nbsp;'send_message',<br>&nbsp;&nbsp;{ content }<br>);</div>
+
+        <div class="intro-copy">
+          <p class="eyebrow">YOUR SPACE TO FOCUS</p>
+          <h1>Small steps.<br>Big progress.</h1>
+          <p>Find your focus, study alongside others in real-time, and make every session count.</p>
+        </div>
+        <div class="intro-footer">
+          <span class="online-dot"></span>
+          Real-time collaboration · WebRTC calls · Redis-powered
+        </div>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-card">
+          <p class="eyebrow">WELCOME TO STUDYSYNC</p>
+          <h2 id="auth-title">Good to see you</h2>
+          <p id="auth-subtitle" class="muted" style="margin:0;font-size:13px">Sign in to pick up where you left off.</p>
+          <div class="auth-tabs" role="tablist" aria-label="Account options">
+            <button type="button" class="auth-tab active" data-auth-mode="login">Sign in</button>
+            <button type="button" class="auth-tab" data-auth-mode="register">Create account</button>
+          </div>
+          <form id="auth-form">
+            <label id="username-field" class="field hidden">
+              <span>Your name</span>
+              <input name="username" type="text" autocomplete="username" maxlength="50" placeholder="e.g. Alex">
+            </label>
+            <label class="field">
+              <span>Email address</span>
+              <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </label>
+            <label class="field">
+              <span>Password</span>
+              <input name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
+            </label>
+            <p id="auth-error" class="notice error hidden" role="alert"></p>
+            <button id="auth-submit" class="button button-primary full-width" type="submit" style="margin-top:4px">
+              Sign in <span aria-hidden="true">→</span>
+            </button>
+          </form>
+          <p class="auth-note">Your account keeps your rooms, focus sessions, and study history together.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══════════════════════════════════
+         APP SHELL
+    ════════════════════════════════════ -->
+    <div id="app-screen" class="app-shell hidden">
+      <aside class="sidebar">
+        <a class="brand" href="#" data-page="overview">
+          <span class="brand-mark">S</span>
+          <span>StudySync</span>
+        </a>
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-page="overview">
+            <span class="nav-icon">⌂</span> Overview
+          </button>
+          <button class="nav-item" data-page="rooms">
+            <span class="nav-icon">◫</span> Study rooms
+          </button>
+          <button class="nav-item" data-page="focus">
+            <span class="nav-icon">◷</span> Focus timer
+          </button>
+          <button class="nav-item" data-page="leaderboard">
+            <span class="nav-icon">↗</span> Leaderboard
+          </button>
+          <button class="nav-item" data-page="history">
+            <span class="nav-icon">▤</span> Session history
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-tip">
+            <div class="tip-icon">✦</div>
+            <strong>One thing at a time</strong>
+            <p>Give your full attention to what matters right now.</p>
+          </div>
+          <button id="logout-button" class="logout-button">
+            <span class="nav-icon">↪</span> Sign out
+          </button>
+        </div>
+      </aside>
+
+      <section class="main-area">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="today-label">YOUR STUDY SPACE</p>
+            <h1 id="page-title">Overview</h1>
+          </div>
+          <div class="profile-chip" id="profile-chip">
+            <span id="profile-avatar" class="avatar">S</span>
+            <span id="profile-name">Student</span>
+            <button id="mobile-logout-button" class="mobile-logout" aria-label="Sign out" title="Sign out">↪</button>
+          </div>
+        </header>
+
+        <!-- Global notice toast -->
+        <div id="app-notice" class="notice hidden" role="status"></div>
+
+        <main class="content">
+
+          <!-- ── Overview ── -->
+          <section id="page-overview" class="page">
+            <div class="welcome-card">
+              <div>
+                <p class="eyebrow">YOUR NEXT STEP STARTS HERE</p>
+                <h2 id="welcome-heading">Ready to make progress?</h2>
+                <p>Choose a room, set a timer, and settle into your next study session.</p>
+                <button class="button button-light" data-page="rooms">
+                  Explore study rooms <span aria-hidden="true">→</span>
+                </button>
+              </div>
+              <div class="welcome-art" aria-hidden="true">
+                <div class="art-rings"></div>
+                <div class="art-book">◎</div>
+                <span class="art-sparkle">✦</span>
+                <span class="art-sparkle">★</span>
+                <span class="art-sparkle">·</span>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card mint">
+                <div class="stat-icon">◷</div>
+                <span class="stat-label">Study minutes</span>
+                <strong id="stat-minutes">0</strong>
+                <small>Minutes tracked so far</small>
+              </article>
+              <article class="stat-card lilac">
+                <div class="stat-icon">◫</div>
+                <span class="stat-label">Study rooms</span>
+                <strong id="stat-rooms">0</strong>
+                <small>Spaces ready to join</small>
+              </article>
+              <article class="stat-card peach">
+                <div class="stat-icon">✦</div>
+                <span class="stat-label">Sessions</span>
+                <strong id="stat-sessions">0</strong>
+                <small>Focus sessions recorded</small>
+              </article>
+            </div>
+
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">FIND YOUR PEOPLE</p>
+                <h2>Study rooms</h2>
+              </div>
+              <button class="text-button" data-page="rooms">See all →</button>
+            </div>
+            <div id="overview-rooms" class="room-grid"></div>
+          </section>
+
+          <!-- ── Rooms ── -->
+          <section id="page-rooms" class="page hidden">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">STUDY TOGETHER</p>
+                <h2>Find your focus space</h2>
+                <p class="muted">Join a room or create one for your next study session.</p>
+              </div>
+            </div>
+            <form id="create-room-form" class="create-room-form">
+              <label class="field">
+                <span>Start a new room</span>
+                <input name="name" maxlength="100" required placeholder="Give your study room a name">
+              </label>
+              <button class="button button-primary" type="submit">
+                Create room <span aria-hidden="true">+</span>
+              </button>
+            </form>
+            <div id="rooms-list" class="room-grid"></div>
+          </section>
+
+          <!-- ── Room detail ── -->
+          <section id="page-room" class="page hidden">
+            <div class="room-detail-heading">
+              <div>
+                <button class="back-button" data-page="rooms">← All rooms</button>
+                <p class="eyebrow">STUDY ROOM</p>
+                <h2 id="active-room-name">Room</h2>
+                <p id="active-room-meta" class="muted"></p>
+              </div>
+              <button id="room-focus-button" class="button button-primary" data-page="focus">
+                Start a focus session →
+              </button>
+            </div>
+
+            <!-- Call panel -->
+            <section class="call-panel" aria-label="Room call" id="call-panel">
+              <div class="call-toolbar">
+                <div>
+                  <p class="eyebrow">STUDY SIDE BY SIDE</p>
+                  <h3>Room call</h3>
+                  <p id="call-status" class="muted">Start a voice or video call with your room.</p>
+                </div>
+                <div class="call-actions">
+                  <button id="voice-call-button" class="button button-secondary" type="button">
+                    🎙 Voice call
+                  </button>
+                  <button id="video-call-button" class="button button-primary" type="button">
+                    📹 Video call
+                  </button>
+                  <button id="toggle-microphone" class="button button-secondary hidden" type="button" aria-pressed="false">
+                    🎙 Mute mic
+                  </button>
+                  <button id="toggle-camera" class="button button-secondary hidden" type="button" aria-pressed="false">
+                    📹 Camera off
+                  </button>
+                  <button id="screen-share-button" class="button button-secondary hidden" type="button">
+                    🖥 Share screen
+                  </button>
+                  <button id="leave-call-button" class="button button-danger hidden" type="button">
+                    ✕ Leave call
+                  </button>
+                </div>
+              </div>
+              <div id="call-participants" class="hidden" aria-live="polite"></div>
+            </section>
+
+            <div class="chat-layout">
+              <section class="chat-card">
+                <div class="chat-header">
+                  <div>
+                    <strong>Room chat</strong>
+                    <span>Say hello or share what you're working on</span>
+                  </div>
+                  <span class="chat-live">
+                    <i></i> Live
+                    <span class="call-wave" id="chat-wave" style="display:none">
+                      <span></span><span></span><span></span><span></span><span></span>
+                    </span>
+                  </span>
+                </div>
+                <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+                <form id="chat-form" class="chat-form">
+                  <input name="content" maxlength="2000" autocomplete="off" placeholder="Write a message..." aria-label="Message" required>
+                  <button class="send-button" type="submit" aria-label="Send message">↑</button>
+                </form>
+              </section>
+              <aside class="members-card">
+                <h3>
+                  Room members
+                  <span id="member-count" class="count-pill">0</span>
+                </h3>
+                <div id="room-members" class="member-list"></div>
+              </aside>
+            </div>
+
+            <section class="notes-panel" aria-label="Shared study notes">
+              <div class="notes-heading">
+                <div>
+                  <p class="eyebrow">KEEP YOUR ROOM IN SYNC</p>
+                  <h3>Study notes &amp; shared files</h3>
+                  <p class="muted">Share PDFs, lecture slides, and study photos with your room.</p>
+                </div>
+                <span class="notes-count" id="notes-count">0 files</span>
+              </div>
+              <form id="notes-upload-form" class="notes-upload-form">
+                <label class="file-picker" for="notes-file">
+                  <span class="file-picker-icon">↑</span>
+                  <span>
+                    <strong>Choose a PDF or photo</strong>
+                    <small>PDF, JPEG, PNG, or WebP · up to 10 MB</small>
+                  </span>
+                  <input id="notes-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+                </label>
+                <label class="notes-caption">
+                  <span class="sr-only">Add a note about this file</span>
+                  <input name="note" type="text" maxlength="160" placeholder="Add a note (optional)">
+                </label>
+                <button id="notes-upload-button" class="button button-primary" type="submit">
+                  Share file →
+                </button>
+              </form>
+              <p id="notes-error" class="notice error hidden" role="alert"></p>
+              <div id="notes-list" class="notes-list">
+                <div class="empty-state">Join a room to see shared study materials.</div>
+              </div>
+            </section>
+          </section>
+
+          <!-- ── Focus timer ── -->
+          <section id="page-focus" class="page hidden">
+            <div class="focus-layout">
+              <div class="focus-copy">
+                <p class="eyebrow">MAKE SPACE FOR DEEP WORK</p>
+                <h2>One focused session<br>at a time.</h2>
+                <p class="muted">Pick a room and let the timer help you stay present.</p>
+                <label class="field">
+                  <span>Study room</span>
+                  <select id="focus-room-select" required>
+                    <option value="">Choose a room</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Session length</span>
+                  <select id="focus-duration">
+                    <option value="25">25 minutes · Pomodoro</option>
+                    <option value="45">45 minutes · Deep focus</option>
+                    <option value="60">60 minutes · Long session</option>
+                    <option value="90">90 minutes · Marathon</option>
+                  </select>
+                </label>
+                <p id="focus-error" class="notice error hidden" role="alert"></p>
+                <div class="focus-actions">
+                  <button id="focus-start" class="button button-primary">Start focusing →</button>
+                  <button id="focus-stop" class="button button-secondary hidden">End session</button>
+                </div>
+              </div>
+              <div class="timer-card" id="timer-card">
+                <div class="timer-particles" id="timer-particles"></div>
+                <div class="timer-orbit">
+                  <div class="timer-center">
+                    <span id="timer-status">READY WHEN YOU ARE</span>
+                    <strong id="timer-display">25:00</strong>
+                    <small id="timer-room-label">Choose a room to begin</small>
+                  </div>
+                </div>
+                <div id="focus-quote-banner" class="focus-quote-banner hidden" aria-live="polite">
+                  <span>✦ A NOTE FOR THIS SESSION</span>
+                  <p id="focus-quote-text"></p>
+                </div>
+                <p class="timer-quote">A gentle reminder to slow down, breathe, and focus on one thing at a time.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ── Leaderboard ── -->
+          <section id="page-leaderboard" class="page hidden">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">CELEBRATE THE CONSISTENCY</p>
+                <h2>Study leaderboard</h2>
+                <p class="muted">A little inspiration from your fellow learners.</p>
+              </div>
+              <button id="refresh-leaderboard" class="button button-secondary">↺ Refresh</button>
+            </div>
+            <div class="table-card">
+              <div class="leaderboard-head">
+                <span>RANK</span><span>STUDENT</span><span>STUDY TIME</span>
+              </div>
+              <div id="leaderboard-list"></div>
+            </div>
+          </section>
+
+          <!-- ── History ── -->
+          <section id="page-history" class="page hidden">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">LOOK HOW FAR YOU'VE COME</p>
+                <h2>Your session history</h2>
+                <p class="muted">Every focused minute adds up.</p>
+              </div>
+              <button id="refresh-history" class="button button-secondary">↺ Refresh</button>
+            </div>
+            <div class="table-card">
+              <div class="history-head">
+                <span>STUDY ROOM</span><span>DATE</span><span>DURATION</span><span>STATUS</span>
+              </div>
+              <div id="history-list"></div>
+            </div>
+          </section>
+
+        </main>
+      </section>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

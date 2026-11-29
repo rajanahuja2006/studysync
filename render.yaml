@@ -1,0 +1,43 @@
+# ============================================================
+# Render Blueprint — Deploy StudySync to the Cloud in 1 Click
+# Provides free managed PostgreSQL, Redis, and WebSockets service!
+# ============================================================
+services:
+  - type: web
+    name: studysync
+    env: node
+    plan: free
+    region: oregon
+    buildCommand: cd server1 && npm install
+    startCommand: cd server1 && node src/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: SERVER_ID
+        value: server1
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: studysync-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: studysync-redis
+          property: connectionString
+
+databases:
+  - name: studysync-db
+    plan: free
+    region: oregon
+    databaseName: studysync
+    user: studysync
+
+  - name: studysync-redis
+    plan: free
+    region: oregon
+    ipAllowList: []
+

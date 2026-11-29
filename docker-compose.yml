@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: studysync_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: studysync_password
+      POSTGRES_DB: studysync
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d studysync"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: studysync_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  server1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: studysync_server1
+    restart: always
+    environment:
+      PORT: 3001
+      HTTPS_PORT: 3443
+      SERVER_ID: server1
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: studysync
+      DB_USER: postgres
+      DB_PASSWORD: studysync_password
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: studysync_super_secret_production_key_2026
+    ports:
+      - "3001:3001"
+      - "3443:3443"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    container_name: studysync_nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - server1
+
+volumes:
+  pgdata:
+
