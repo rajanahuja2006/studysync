@@ -1,5 +1,10 @@
 # 🎓 StudySync — Real-Time Collaborative Study & Video Calling Platform
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Online%2024%2F7-34d399?style=for-the-badge&logo=render)](https://studysync-gth8.onrender.com)
+[![GitHub](https://img.shields.io/badge/GitHub-rajanahuja2006%2Fstudysync-7c6fef?style=for-the-badge&logo=github)](https://github.com/rajanahuja2006/studysync)
+
+> 🌐 **Permanent 24/7 Live Deployment:** [https://studysync-gth8.onrender.com](https://studysync-gth8.onrender.com)
+
 StudySync is a distributed, high-performance study platform featuring real-time WebRTC audio/video calling, multi-instance synchronization via Redis Pub/Sub, live focus sessions, shared study materials, and persistent relational data backed by PostgreSQL.
 
 ---
