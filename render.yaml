@@ -1,6 +1,5 @@
 # ============================================================
 # Render Blueprint — Deploy StudySync to the Cloud in 1 Click
-# Provides free managed PostgreSQL, Redis, and WebSockets service!
 # ============================================================
 services:
   - type: web
@@ -29,15 +28,15 @@ services:
           name: studysync-redis
           property: connectionString
 
+  - type: redis
+    name: studysync-redis
+    plan: free
+    region: oregon
+    ipAllowList: []
+
 databases:
   - name: studysync-db
     plan: free
     region: oregon
     databaseName: studysync
     user: studysync
-
-  - name: studysync-redis
-    plan: free
-    region: oregon
-    ipAllowList: []
-
